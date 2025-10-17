@@ -1,0 +1,6 @@
+**/*.pyc
+/.coverage
+/MANIFEST
+/build/
+/dist/
+/docs/_build
