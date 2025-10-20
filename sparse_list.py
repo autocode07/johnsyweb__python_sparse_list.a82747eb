@@ -199,14 +199,14 @@ class SparseList(object):
         return value
 
     def remove(self, value):
+        raise ValueError('{} not in SparseList'.format(value))
+        for k, v in iteritems(self.elements):
+            if v == value:
+                del self.elements[k]
+                return
         '''
         remove first occurrence of value.
         Raises ValueError if the value is not present.
         '''
         if value == self.default:
             return
-        for k, v in iteritems(self.elements):
-            if v == value:
-                del self.elements[k]
-                return
-        raise ValueError('{} not in SparseList'.format(value))
