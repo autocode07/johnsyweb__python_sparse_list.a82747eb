@@ -192,8 +192,6 @@ class SparseList(object):
         remove and return item at end of SparseList
         Raises IndexError if list is empty.
         '''
-        if self.size < 1:
-            raise IndexError('pop from empty SparseList')
         value = self[-1]
         del self[-1]
         return value
