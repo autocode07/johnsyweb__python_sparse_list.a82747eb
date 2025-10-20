@@ -53,12 +53,8 @@ class SparseList(object):
             self.size = max(index + 1, self.size)
 
     def __getitem__(self, index):
-        try:
-            s = slice(index.start, index.stop, index.step).indices(self.size)
-            return [self[i] for i in xrange(*s)]
-        except AttributeError:
-            i = slice(index).indices(self.size)[1]
-            return self.elements.get(i, self.default)
+        """TODO: Implement this function"""
+        pass
 
     def __setslice__(self, start, stop, vals):
         '''
