@@ -22,7 +22,7 @@ from six import iteritems, itervalues
 from six.moves import zip_longest
 
 
-class SparseList(object):
+class SparseList():
     '''
     This implementation has a similar interface to Python's built-in list but
     stores the data in a dictionary to conserve memory.
