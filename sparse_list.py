@@ -42,15 +42,80 @@ class SparseList(object):
         return self.size
 
     def __setitem__(self, index, value):
-        try:
-            if index.start:
-                self.size = max(self.size, index.start + len(value))
-            s = slice(index.start, index.stop, index.step).indices(self.size)
-            for v, i in enumerate(xrange(*s)):
-                self.__setitem__(i, value[v])
-        except AttributeError:
-            self.elements[index] = value
-            self.size = max(index + 1, self.size)
+        """TODO: Implement this function"""
+        if isinstance(index, slice):
+            # Handle slice assignment
+            start, stop, step = index.indices(self.size)
+        
+            # Convert value to list if it's not already iterable
+            if hasattr(value, '__iter__') and not isinstance(value, (str, bytes)):
+                values = list(value)
+            else:
+                values = [value]
+        
+            # Calculate the indices that will be assigned
+            indices = list(range(start, stop, step))
+        
+            # If we're assigning more values than indices, we need to expand
+            if len(values) > len(indices):
+                # For simple slices with step=1, this means insertion
+                if step == 1:
+                    # We need to shift existing elements and expand size
+                    size_increase = len(values) - len(indices)
+                    self.size += size_increase
+                
+                    # Shift elements that come after the insertion point
+                    for k in sorted(self.elements.keys(), reverse=True):
+                        if k >= stop:
+                            self.elements[k + size_increase] = self.elements[k]
+                            del self.elements[k]
+                
+                    # Now assign all the values
+                    for i, val in enumerate(values):
+                        pos = start + i
+                        if val != self.default:
+                            self.elements[pos] = val
+                        elif pos in self.elements:
+                            del self.elements[pos]
+                else:
+                    # Extended slice assignment with step != 1
+                    # Can only assign if lengths match
+                    if len(values) != len(indices):
+                        raise ValueError("attempt to assign sequence of size {} to extended slice of size {}".format(len(values), len(indices)))
+                    for i, val in zip(indices, values):
+                        if val != self.default:
+                            self.elements[i] = val
+                        elif i in self.elements:
+                            del self.elements[i]
+            else:
+                # Assign available values to indices
+                for i, (idx, val) in enumerate(zip(indices, values)):
+                    if val != self.default:
+                        self.elements[idx] = val
+                    elif idx in self.elements:
+                        del self.elements[idx]
+            
+                # If we have fewer values than indices, the remaining indices get default values
+                for idx in indices[len(values):]:
+                    if idx in self.elements:
+                        del self.elements[idx]
+        else:
+            # Handle single index assignment
+            if index < 0:
+                index = self.size + index
+            
+            if index < 0:
+                raise IndexError("list index out of range")
+            
+            # Extend size if necessary
+            if index >= self.size:
+                self.size = index + 1
+            
+            # Store value only if it's different from default
+            if value != self.default:
+                self.elements[index] = value
+            elif index in self.elements:
+                del self.elements[index]
 
     def __getitem__(self, index):
         try:
