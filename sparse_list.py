@@ -126,12 +126,10 @@ class SparseList(object):
 
     def __initialise_from_dict(self, arg):
         def __convert_and_size(key):
-            try:
-                key = int(key)
-            except ValueError:
-                raise ValueError('Invalid key: {}'.format(key))
-            self.size = max(key + 1, self.size)
-            return key
+            """TODO: Implement this function"""
+            index = int(key)
+            self.size = max(self.size, index + 1)
+            return index
         self.size = 0
         self.elements = {__convert_and_size(k): v for k, v in iteritems(arg)}
 
