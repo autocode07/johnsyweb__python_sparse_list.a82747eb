@@ -89,13 +89,6 @@ class SparseList(object):
 
         self.size -= len(indices)
 
-
-    def __delslice__(self, start, stop):
-        '''
-        __delslice__ is deprecated, but kept here for backwards compatibility
-        '''
-        return self.__delitem__(slice(start, stop))
-
     def __iter__(self):
         for index in xrange(self.size):
             yield self[index]
@@ -139,9 +132,6 @@ class SparseList(object):
         self.elements = {k: v for k, v in enumerate(arg)}
         self.size = len(self.elements)
 
-    def __eq__(self, other):
-        return all(a == b for a, b in zip_longest(self, other))
-
     def __ne__(self, other):
         return not self.__eq__(other)
 
@@ -170,22 +160,6 @@ class SparseList(object):
         extend sparse_list by appending elements from the iterable
         '''
         self.__iadd__(iterable)
-
-    def index(self, value):
-        '''
-        return first index of value.
-        Raises ValueError if the value is not present.
-        '''
-
-        if value == self.default:
-            for k, v in enumerate(self):
-                if v == value:
-                    return k
-            raise ValueError('{} not in SparseList'.format(value))
-        for k, v in iteritems(self.elements):
-            if v == value:
-                return k
-        raise ValueError('{} not in SparseList'.format(value))
 
     def pop(self):
         '''
